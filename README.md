@@ -57,9 +57,9 @@ python trafficSituationNotifier.py
 crontab -e
 ```
 
-**Step 2.** Add the following line, making sure to replace `/path/to/your/` with the actual directory path where you saved the Python script:
+**Step 2.** Add the following line, making sure to replace `/path/to/your/` with the actual directory path where you saved the Python script, and `/path/to/python3` with the Python 3.10 or newer that has the libraries installed (`which python3` shows its path):
 ```bash
-0 6,12,16 * * * /usr/bin/python3 /path/to/your/trafficSituationNotifier.py
+0 6,12,16 * * * /path/to/python3 /path/to/your/trafficSituationNotifier.py
 ```
 
 ---
