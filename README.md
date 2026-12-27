@@ -18,7 +18,7 @@ It uses Google Maps to calculate travel times for cars, motorcycles, and public 
 ### 🛠️ Setup Guide
 
 #### 1. Prerequisites
-* **Python** installed on your computer.
+* **Python 3.10 or newer** installed on your computer.
 * A **Google Cloud API Key** (with **Routes API** and **Maps Static API** enabled).
 * A **Discord Webhook URL**.
 
@@ -57,9 +57,9 @@ python trafficSituationNotifier.py
 crontab -e
 ```
 
-**Step 2.** Add the following line, making sure to replace `/path/to/your/` with the actual directory path where you saved the Python script:
+**Step 2.** Add the following line, making sure to replace `/path/to/your/` with the actual directory path where you saved the Python script, and `/path/to/python3` with the full path of the Python that ran your manual test (3.10 or newer, with the libraries installed). To print that path, run `python -c "import sys; print(sys.executable)"` in the same terminal:
 ```bash
-0 6,12,16 * * * /usr/bin/python3 /path/to/your/trafficSituationNotifier.py
+0 6,12,16 * * * /path/to/python3 /path/to/your/trafficSituationNotifier.py
 ```
 
 ---
