@@ -18,7 +18,7 @@ It uses Google Maps to calculate travel times for cars, motorcycles, and public 
 ### 🛠️ Setup Guide
 
 #### 1. Prerequisites
-* **Python** installed on your computer.
+* **Python 3.10 or newer** installed on your computer.
 * A **Google Cloud API Key** (with **Routes API** and **Maps Static API** enabled).
 * A **Discord Webhook URL**.
 
