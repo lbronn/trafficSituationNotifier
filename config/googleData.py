@@ -1,5 +1,5 @@
 from http import HTTPStatus
-from typing import NotRequired, TypedDict
+from typing import TypedDict
 
 import requests
 
@@ -18,19 +18,19 @@ class Polyline(TypedDict):
     encodedPolyline: str
 
 
-class Route(TypedDict):
-    duration: NotRequired[str]
-    staticDuration: NotRequired[str]
+class Route(TypedDict, total=False):
+    duration: str
+    staticDuration: str
     polyline: Polyline
 
 
-class RouteData(TypedDict):
-    routes: NotRequired[list[Route]]
+class RouteData(TypedDict, total=False):
+    routes: list[Route]
 
 
 # Gets route data from Routes API
 def get_route_data(travel_mode: str, *, alternatives: bool = False) -> RouteData:
-    if GOOGLE_ROUTES_API is None:
+    if not GOOGLE_ROUTES_API:
         message = "GOOGLE_ROUTES_API is missing"
         raise RuntimeError(message)
 
@@ -68,7 +68,7 @@ def get_route_data(travel_mode: str, *, alternatives: bool = False) -> RouteData
 def generate_static_map_url(
     polyline: str, origin_lat: float, origin_lng: float, dest_lat: float, dest_lng: float
 ) -> str:
-    if GOOGLE_STATIC_MAPS_API is None:
+    if not GOOGLE_STATIC_MAPS_API:
         message = "GOOGLE_STATIC_MAPS_API is missing"
         raise RuntimeError(message)
 
