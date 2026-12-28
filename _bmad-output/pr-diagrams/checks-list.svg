@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 458" role="img" aria-label="Before: No check ran on the pull request. After: the same 7 checks run on the Mac before a push and on GitHub on every pull request." font-family="Fira Sans, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 458" role="img" aria-label="Before: No check ran on the pull request. After: 7 checks run on the Mac before a push, and GitHub runs the same commands on every pull request. Packages: pip-audit instead of the script on the Mac." font-family="Fira Sans, Arial, sans-serif">
 <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 10 5 0 10z" fill="#475569"/></marker></defs>
 <rect width="960" height="458" fill="#ffffff"/>
 <g font-size="18" font-weight="700" fill="#0b1026"><text x="30" y="38">Before</text><text x="30" y="188">After</text></g>
