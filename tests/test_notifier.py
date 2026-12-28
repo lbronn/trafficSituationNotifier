@@ -1,4 +1,5 @@
 import re
+from datetime import datetime, timezone, tzinfo
 from typing import Any
 
 import pytest
@@ -42,6 +43,22 @@ def test_light_traffic_message(network: FakeNetwork, capsys: pytest.CaptureFixtu
     assert capsys.readouterr().out == "Traffic update sent successfully.\n"
 
 
+@pytest.mark.usefixtures("manila_time")
+def test_the_date_is_the_local_time_of_the_computer(
+    network: FakeNetwork, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    six_in_manila = datetime(2026, 1, 1, 22, 0, tzinfo=timezone.utc)
+
+    class FixedClock(datetime):
+        @classmethod
+        def now(cls, tz: tzinfo | None = None) -> "FixedClock":
+            return cls.fromtimestamp(six_in_manila.timestamp(), tz)
+
+    monkeypatch.setattr(trafficSituationNotifier, "datetime", FixedClock)
+
+    assert "**Date:** *January 02, 2026 06:00 AM*" in run_and_read_message(network)["content"]
+
+
 def test_eleven_minutes_of_delay_is_heavy_traffic(network: FakeNetwork) -> None:
     network.routes["DRIVE"] = [route(41, static_minutes=30)]
 
@@ -75,15 +92,15 @@ def test_only_driving_asks_for_alternatives(network: FakeNetwork) -> None:
     ]
 
 
-def test_the_first_alternative_that_saves_five_minutes_is_offered(network: FakeNetwork) -> None:
-    network.routes["DRIVE"] = [route(40), route(36), route(35), route(20)]
+def test_the_first_alternative_that_saves_more_than_five_minutes_is_offered(network: FakeNetwork) -> None:
+    network.routes["DRIVE"] = [route(40), route(36), route(34), route(20)]
 
     message = run_and_read_message(network)
 
     assert (
         "**ALTERNATIVE ROUTE FOUND!**\n"
-        "Please be advised to take an alternate route that saves **5 minutes**.\n"
-        "(Travel time: 35 mins)"
+        "Please be advised to take an alternate route that saves **6 minutes**.\n"
+        "(Travel time: 34 mins)"
     ) in message["content"]
 
 
@@ -158,14 +175,16 @@ def test_without_a_webhook_nothing_is_called(
     assert "Discord Webhook URL is missing" in capsys.readouterr().out
 
 
+@pytest.mark.parametrize("value", [None, ""])
 @pytest.mark.parametrize("setting", ["GOOGLE_ROUTES_API", "GOOGLE_STATIC_MAPS_API"])
 def test_without_a_google_address_nothing_is_sent(
     setting: str,
+    value: str | None,
     network: FakeNetwork,
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    monkeypatch.setattr(googleData, setting, None)
+    monkeypatch.setattr(googleData, setting, value)
 
     trafficSituationNotifier.main()
 

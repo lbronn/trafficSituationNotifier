@@ -1,4 +1,6 @@
 import os
+import time
+from collections.abc import Iterator
 
 import pytest
 import requests
@@ -30,3 +32,12 @@ def network(monkeypatch: pytest.MonkeyPatch) -> FakeNetwork:
 
     monkeypatch.setattr(HTTPAdapter, "send", send)
     return fake
+
+
+@pytest.fixture
+def manila_time() -> Iterator[None]:
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setenv("TZ", "Asia/Manila")
+        time.tzset()
+        yield
+    time.tzset()

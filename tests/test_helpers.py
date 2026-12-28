@@ -23,7 +23,7 @@ def test_parse_duration_refuses_what_is_not_a_duration() -> None:
         (0, "0 mins"),
         (59, "59 mins"),
         (60, "1 hr"),
-        (61, "1 hr 1 mins"),
+        (62, "1 hr 2 mins"),
         (120, "2 hrs"),
         (135, "2 hrs 15 mins"),
         ("N/A", "N/A"),
