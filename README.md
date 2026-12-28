@@ -74,6 +74,7 @@ python3.13 -m venv .venv
 .venv/bin/mypy .
 .venv/bin/pytest --cov --cov-fail-under=95
 ```
+The pull request also checks the packages for known flaws (`pip-audit`) and the history for secrets (`betterleaks`, `gitleaks`).
 
 ---
 

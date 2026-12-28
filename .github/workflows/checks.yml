@@ -6,9 +6,9 @@ on:
     branches: [main]
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  # On the main branch every commit keeps its own result.
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  # Every push to the main branch has a group of its own, so no later push cancels its run.
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
