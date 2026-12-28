@@ -1,0 +1,45 @@
+{
+  "checks": [
+    {
+      "name": "lint",
+      "folder": ".",
+      "command": ".venv/bin/ruff check ."
+    },
+    {
+      "name": "format",
+      "folder": ".",
+      "command": ".venv/bin/ruff format --check ."
+    },
+    {
+      "name": "types",
+      "folder": ".",
+      "command": ".venv/bin/mypy ."
+    },
+    {
+      "name": "tests",
+      "folder": ".",
+      "command": ".venv/bin/pytest --cov --cov-fail-under=95"
+    },
+    {
+      "name": "dependencies",
+      "folder": ".",
+      "command": "python3 ~/.claude/hooks/check_dependencies.py requirements.txt requirements-dev.txt",
+      "ci": [
+        {
+          "folder": ".",
+          "command": "pip-audit --requirement requirements.txt --requirement requirements-dev.txt"
+        }
+      ]
+    },
+    {
+      "name": "betterleaks",
+      "folder": ".",
+      "command": "betterleaks git --redact --no-banner --no-allow-signatures --include=merges --revision=HEAD ."
+    },
+    {
+      "name": "gitleaks",
+      "folder": ".",
+      "command": "gitleaks git --redact --no-banner --verbose --ignore-gitleaks-allow --log-opts=\"--remerge-diff HEAD\" ."
+    }
+  ]
+}

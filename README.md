@@ -64,6 +64,19 @@ crontab -e
 
 ---
 
+### ✅ Checks
+Every pull request runs the checks in `.github/workflows/checks.yml`. They need no `.env` file and no keys. To run them on your computer, use Python 3.13:
+```bash
+python3.13 -m venv .venv
+.venv/bin/pip install -r requirements.txt -r requirements-dev.txt
+.venv/bin/ruff check .
+.venv/bin/ruff format --check .
+.venv/bin/mypy .
+.venv/bin/pytest --cov --cov-fail-under=95
+```
+
+---
+
 ### 📱 Example Notification
 
 This is what the final message will look like in your Discord channel:
