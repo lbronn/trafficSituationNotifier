@@ -1,0 +1,39 @@
+[tool.ruff]
+line-length = 110
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = [
+  "COM812",  # the formatter places the commas
+  "CPY001",  # LICENSE covers the whole repo
+  "D1",      # names and tests describe this small script
+  "D203",    # contradicts D211
+  "D213",    # contradicts D212
+  "N999",    # traffic_bot.yml and the README call the script by its camelCase name
+]
+
+[tool.ruff.lint.per-file-ignores]
+"trafficSituationNotifier.py" = ["T201"]  # what it prints is the scheduled job's log
+"tests/*.py" = [
+  "S101",     # assert is how pytest checks
+  "PLR2004",  # a test spells out the value it expects
+]
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+warn_unreachable = true
+enable_error_code = ["ignore-without-code", "redundant-expr", "truthy-bool"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "--strict-markers --strict-config"
+filterwarnings = ["error"]
+xfail_strict = true
+
+[tool.coverage.run]
+source = ["."]
+branch = true
+omit = ["tests/*"]

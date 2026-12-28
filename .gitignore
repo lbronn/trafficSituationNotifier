@@ -7,6 +7,13 @@ bin/
 include/
 lib/
 pyvenv.cfg
+.venv/
+
+# Checks
+.coverage
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
 
 # Env files
 .env
