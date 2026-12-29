@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 458" role="img" aria-label="Before: No check ran on the pull request. After: 7 checks run on the Mac before a push, and GitHub runs the same commands on every pull request. Packages: pip-audit instead of the script on the Mac." font-family="Fira Sans, Arial, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 10 5 0 10z" fill="#475569"/></marker></defs>
+<rect width="960" height="458" fill="#ffffff"/>
+<g font-size="18" font-weight="700" fill="#0b1026"><text x="30" y="38">Before</text><text x="30" y="188">After</text></g>
+<g fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5">
+<rect x="30" y="58" width="170" height="70" rx="10"/><rect x="770" y="58" width="160" height="70" rx="10"/>
+<rect x="770" y="283.0" width="160" height="70" rx="10"/></g>
+<rect x="260" y="58" width="450" height="70" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<rect x="30" y="208" width="330" height="220" rx="10" fill="#eff6ff" stroke="#0063ad" stroke-width="1.5"/>
+<rect x="430" y="208" width="270" height="220" rx="10" fill="#f0fdf4" stroke="#15803d" stroke-width="1.5"/>
+<g fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"><path d="M200 93H254"/><path d="M710 93H764"/><path d="M360 318.0H424"/><path d="M700 318.0H764"/></g>
+<g font-size="15" fill="#0b1026" text-anchor="middle">
+<text x="115" y="98">Pull request</text>
+<text x="850" y="98">main</text>
+<text x="850" y="323.0">main</text>
+<text x="485" y="88">No check ran</text>
+<text x="485" y="110">on the pull request</text>
+<text x="565" y="238" font-weight="700">GitHub, every pull request</text>
+<text x="565" y="316.0">The same commands</text>
+<text x="565" y="340.0">Packages: pip-audit instead</text>
+<text x="565" y="364.0">of the script on the Mac</text>
+</g><g font-size="15" fill="#0b1026">
+<text x="50" y="238" font-weight="700">Mac, before a push: 7 checks</text>
+<text x="50" y="270">Lint and format (Ruff)</text>
+<text x="50" y="295">Types (mypy)</text>
+<text x="50" y="320">Tests, at least 95% covered</text>
+<text x="50" y="345">Known flaws in packages</text>
+<text x="50" y="370">Secret scan with Betterleaks</text>
+<text x="50" y="395">Secret scan with gitleaks</text>
+</g></svg>
