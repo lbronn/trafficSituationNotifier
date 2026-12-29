@@ -1,17 +1,15 @@
 from http import HTTPStatus
 from typing import TypedDict
 
-import requests
-
 from config.config import (
     DESTINATION,
     GOOGLE_API_KEY,
     GOOGLE_ROUTES_API,
     GOOGLE_STATIC_MAPS_API,
     ORIGIN,
-    REQUEST_TIMEOUT_SECONDS,
     ZOOM_LEVEL,
 )
+from helpers.callService import NotifierError, ServiceError, call_service
 
 
 class Polyline(TypedDict):
@@ -32,7 +30,7 @@ class RouteData(TypedDict, total=False):
 def get_route_data(travel_mode: str, *, alternatives: bool = False) -> RouteData:
     if not GOOGLE_ROUTES_API:
         message = "GOOGLE_ROUTES_API is missing"
-        raise RuntimeError(message)
+        raise NotifierError(message)
 
     headers = {
         "Content-Type": "application/json",
@@ -56,32 +54,33 @@ def get_route_data(travel_mode: str, *, alternatives: bool = False) -> RouteData
     if travel_mode == "TRANSIT":
         body.pop("routingPreference", None)
 
-    response = requests.post(GOOGLE_ROUTES_API, json=body, headers=headers, timeout=REQUEST_TIMEOUT_SECONDS)
+    response = call_service("Google Routes", "POST", GOOGLE_ROUTES_API, {"json": body, "headers": headers})
     if response.status_code != HTTPStatus.OK:
         message = f"API request failed with status code {response.status_code}: {response.text}"
-        raise RuntimeError(message)
+        raise ServiceError(message)
     route_data: RouteData = response.json()
     return route_data
 
 
-# Generates static map image of the route from Static Maps API
-def generate_static_map_url(
+# Loads the static map image of the route from Static Maps API
+def get_static_map(
     polyline: str, origin_lat: float, origin_lng: float, dest_lat: float, dest_lng: float
-) -> str:
+) -> bytes:
     if not GOOGLE_STATIC_MAPS_API:
         message = "GOOGLE_STATIC_MAPS_API is missing"
-        raise RuntimeError(message)
-
-    origin_marker = f"markers=color:blue%7Clabel:H%7C{origin_lat},{origin_lng}"
-    dest_marker = f"markers=color:red%7Clabel:O%7C{dest_lat},{dest_lng}"
+        raise NotifierError(message)
 
     params = [
-        "size=1600x1600",
-        f"zoom={ZOOM_LEVEL}",
-        "maptype=roadmap",
-        f"path=enc:{polyline}",
-        origin_marker,
-        dest_marker,
-        f"key={GOOGLE_API_KEY}",
+        ("size", "1600x1600"),
+        ("zoom", str(ZOOM_LEVEL)),
+        ("maptype", "roadmap"),
+        ("path", f"enc:{polyline}"),
+        ("markers", f"color:blue|label:H|{origin_lat},{origin_lng}"),
+        ("markers", f"color:red|label:O|{dest_lat},{dest_lng}"),
+        ("key", GOOGLE_API_KEY or ""),
     ]
-    return GOOGLE_STATIC_MAPS_API + "&".join(params)
+    response = call_service("Google Maps", "GET", GOOGLE_STATIC_MAPS_API, {"params": params})
+    if response.status_code != HTTPStatus.OK:
+        message = f"Google Maps answered with status code {response.status_code}"
+        raise ServiceError(message)
+    return response.content

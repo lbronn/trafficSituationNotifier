@@ -13,7 +13,13 @@ ignore = [
   "N999",    # traffic_bot.yml and the README call the script by its camelCase name
 ]
 
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"requests.get".msg = "Use call_service from helpers/callService.py: it sets the timeout and names the service in errors."
+"requests.post".msg = "Use call_service from helpers/callService.py: it sets the timeout and names the service in errors."
+"requests.request".msg = "Use call_service from helpers/callService.py: it sets the timeout and names the service in errors."
+
 [tool.ruff.lint.per-file-ignores]
+"helpers/callService.py" = ["TID251"]  # the one place that calls Google and Discord
 "trafficSituationNotifier.py" = ["T201"]  # what it prints is the scheduled job's log
 "tests/*.py" = [
   "S101",     # assert is how pytest checks

@@ -10,7 +10,7 @@ It uses Google Maps to calculate travel times for cars, motorcycles, and public 
 * **Real-time Updates:** Fetches live traffic data using Google's Routes API.
 * **Multi-Mode:** Shows travel times for Driving 🚗, Motorcycle 🏍️, and Commute 🚌.
 * **Smart Detours:** Automatically suggests alternative routes if they save you more than 5 minutes.
-* **Visual Map:** Sends a map image with your specific route, including "Home" (H) and "Office" (O) markers.
+* **Visual Map:** Sends a map image with your specific route, including "Home" (H) and "Office" (O) markers. If a faster alternative is suggested, the map shows that one.
 * **Heavy Traffic Alerts:** Warns you specifically if traffic is causing significant delays.
 
 ---
@@ -49,6 +49,7 @@ LNG_DESTINATION=xx.xxxx
 ```bash
 python trafficSituationNotifier.py
 ```
+A run that fails prints what went wrong and ends with exit code 1. If only the map could not be loaded, the message is still sent without it.
 
 **Automated Schedule (Mac/Linux):** To have the bot run automatically at your scheduled times *e.g.6 AM, 12 PM, and 4 PM PHT*, you must set up a cron job.
 

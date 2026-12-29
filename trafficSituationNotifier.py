@@ -1,8 +1,8 @@
+import json
 import os
+import sys
 from datetime import datetime
 from http import HTTPStatus
-
-import requests
 
 from config.config import (
     COLOR_GREEN,
@@ -11,20 +11,54 @@ from config.config import (
     DETOUR_SAVINGS_THRESHOLD_MIN,
     HEAVY_TRAFFIC_DELAY_MIN,
     ORIGIN,
-    REQUEST_TIMEOUT_SECONDS,
 )
-from config.googleData import generate_static_map_url, get_route_data
+from config.googleData import get_route_data, get_static_map
+from helpers.callService import NotifierError, RequestOptions, ServiceError, call_service
 from helpers.formatTravelTime import format_travel_time
 from helpers.parseDuration import parse_duration
 
+EXIT_SUCCESS = 0
+EXIT_FAILURE = 1
+MAP_FILENAME = "route.png"
 
-def main() -> None:
+
+def load_map(polyline: str) -> bytes | None:
+    try:
+        return get_static_map(polyline, ORIGIN["lat"], ORIGIN["lng"], DESTINATION["lat"], DESTINATION["lng"])
+    except ServiceError as e:
+        print(f"The map could not be loaded. {e}")
+        return None
+
+
+def send_message(webhook_url: str, content: str, embed: dict[str, object], route_map: bytes | None) -> bool:
+    # A followed redirect turns the POST into a GET, which succeeds without sending the message
+    options: RequestOptions = {"allow_redirects": False}
+    if route_map is None:
+        options["json"] = {"content": content, "embeds": [embed]}
+    else:
+        embed_with_map = {**embed, "image": {"url": f"attachment://{MAP_FILENAME}"}}
+        payload = {"content": content, "embeds": [embed_with_map]}
+        options["files"] = {
+            "payload_json": (None, json.dumps(payload), "application/json"),
+            "files[0]": (MAP_FILENAME, route_map, "image/png"),
+        }
+
+    response = call_service("Discord", "POST", webhook_url, options)
+    if HTTPStatus.OK <= response.status_code < HTTPStatus.MULTIPLE_CHOICES:
+        print("Traffic update sent successfully.")
+        return True
+    print(f"Failed to send traffic update. Status code: {response.status_code}")
+    print(f"Response: {response.text}")
+    return False
+
+
+def main() -> int:
     webhook_url = os.getenv("DISCORD_WEBHOOK_URL")
 
     if not webhook_url:
         print("❌ ERROR: Discord Webhook URL is missing or None.")
         print("Double check your GitHub Secret name is 'DISCORD_WEBHOOK_URL'")
-        return
+        return EXIT_FAILURE
 
     try:
         # 1. Fetch Data for all modes
@@ -35,7 +69,7 @@ def main() -> None:
         # 2. Process Driving Data (Main Route)
         if not drive_data.get("routes"):
             print("Error: No routes found.")
-            return
+            return EXIT_FAILURE
 
         main_route = drive_data["routes"][0]
         drive_time_min = parse_duration(main_route.get("duration"))
@@ -59,13 +93,7 @@ def main() -> None:
 
         # 5. Check for Better Routes (Detours)
         better_route_msg = ""
-        map_image_url = generate_static_map_url(
-            main_route["polyline"]["encodedPolyline"],
-            ORIGIN["lat"],
-            ORIGIN["lng"],
-            DESTINATION["lat"],
-            DESTINATION["lng"],
-        )
+        shown_route = main_route
 
         if len(drive_data["routes"]) > 1:
             for alt_route in drive_data["routes"][1:]:
@@ -78,15 +106,10 @@ def main() -> None:
                         f"Please be advised to take an alternate route that saves **{time_saved} minutes**.\n"
                         f"(Travel time: {alt_time} mins)"
                     )
-                    # Update map to show the better route instead
-                    map_image_url = generate_static_map_url(
-                        main_route["polyline"]["encodedPolyline"],
-                        ORIGIN["lat"],
-                        ORIGIN["lng"],
-                        DESTINATION["lat"],
-                        DESTINATION["lng"],
-                    )
+                    shown_route = alt_route
                     break
+
+        route_map = load_map(shown_route["polyline"]["encodedPolyline"])
 
         # 6. Construct Discord Message
         current_time = datetime.now().astimezone().strftime("%B %d, %Y %I:%M %p")
@@ -114,27 +137,21 @@ def main() -> None:
 {better_route_msg}
 """
 
-        payload = {
-            "content": message_content,
-            "embeds": [
-                {
-                    "title": "Home to JEG Tower Route",
-                    "image": {"url": map_image_url},
-                    "color": COLOR_RED if is_heavy_traffic else COLOR_GREEN,
-                }
-            ],
+        embed: dict[str, object] = {
+            "title": "Home to JEG Tower Route",
+            "color": COLOR_RED if is_heavy_traffic else COLOR_GREEN,
         }
+        is_sent = send_message(webhook_url, message_content, embed, route_map)
 
-        response = requests.post(webhook_url, json=payload, timeout=REQUEST_TIMEOUT_SECONDS)
-        if response.status_code == HTTPStatus.NO_CONTENT:
-            print("Traffic update sent successfully.")
-        else:
-            print(f"Failed to send traffic update. Status code: {response.status_code}")
-            print(f"Response: {response.text}")
-
-    except Exception as e:  # noqa: BLE001 - whatever goes wrong, the job's log has to say it
+    except NotifierError as e:
         print(f"Error running script: {e}")
+        return EXIT_FAILURE
+    except Exception as e:  # noqa: BLE001 - whatever goes wrong, the job's log has to say it
+        print(f"Error running script: {type(e).__name__}")
+        return EXIT_FAILURE
+
+    return EXIT_SUCCESS if is_sent and route_map is not None else EXIT_FAILURE
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

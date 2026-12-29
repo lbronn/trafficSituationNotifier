@@ -1,7 +1,9 @@
+from urllib.parse import parse_qsl, urlsplit
+
 import pytest
 
 from config import googleData
-from tests.fakes import FakeNetwork, sent_json
+from tests.fakes import GOOGLE_KEY, MAP_IMAGE, FakeNetwork, sent_json
 
 
 @pytest.mark.parametrize("mode", ["DRIVE", "TWO_WHEELER"])
@@ -34,7 +36,7 @@ def test_the_request_names_the_key_and_the_fields(network: FakeNetwork) -> None:
     googleData.get_route_data("DRIVE")
 
     headers = network.google_requests[0].headers
-    assert headers["X-Goog-Api-Key"] == "fake"
+    assert headers["X-Goog-Api-Key"] == GOOGLE_KEY
     assert headers["X-Goog-FieldMask"] == (
         "routes.duration,routes.staticDuration,routes.distanceMeters,routes.polyline.encodedPolyline"
     )
@@ -47,12 +49,25 @@ def test_an_error_from_google_is_raised_with_its_status_and_text(network: FakeNe
         googleData.get_route_data("DRIVE")
 
 
-def test_static_map_url_draws_the_route_and_both_markers() -> None:
-    url = googleData.generate_static_map_url("abc", 10.5, 123.5, 10.25, 123.75)
+@pytest.mark.parametrize("address", ["https://maps.test/static", "https://maps.test/static?"])
+def test_the_map_draws_the_route_and_both_markers(
+    address: str, network: FakeNetwork, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(googleData, "GOOGLE_STATIC_MAPS_API", address)
 
-    assert url == (
-        "https://maps.test/static?size=1600x1600&zoom=12&maptype=roadmap&path=enc:abc"
-        "&markers=color:blue%7Clabel:H%7C10.5,123.5"
-        "&markers=color:red%7Clabel:O%7C10.25,123.75"
-        "&key=fake"
-    )
+    image = googleData.get_static_map("a?b|c", 10.5, 123.5, 10.25, 123.75)
+
+    assert image == MAP_IMAGE
+    [request] = network.map_requests
+    url = urlsplit(str(request.url))
+    assert request.method == "GET"
+    assert f"{url.scheme}://{url.netloc}{url.path}" == "https://maps.test/static"
+    assert parse_qsl(url.query, strict_parsing=True) == [
+        ("size", "1600x1600"),
+        ("zoom", "12"),
+        ("maptype", "roadmap"),
+        ("path", "enc:a?b|c"),
+        ("markers", "color:blue|label:H|10.5,123.5"),
+        ("markers", "color:red|label:O|10.25,123.75"),
+        ("key", GOOGLE_KEY),
+    ]

@@ -6,12 +6,12 @@ import pytest
 import requests
 from requests.adapters import HTTPAdapter
 
-from tests.fakes import ROUTES_URL, STATIC_MAPS_URL, WEBHOOK_URL, FakeNetwork
+from tests.fakes import GOOGLE_KEY, ROUTES_URL, STATIC_MAPS_URL, WEBHOOK_URL, FakeNetwork
 
 # Set before the first import of config, so a local .env file never reaches a test.
 os.environ.update(
     {
-        "GOOGLE_API_KEY": "fake",
+        "GOOGLE_API_KEY": GOOGLE_KEY,
         "GOOGLE_ROUTES_API": ROUTES_URL,
         "GOOGLE_STATIC_MAPS_API": STATIC_MAPS_URL,
         "DISCORD_WEBHOOK_URL": WEBHOOK_URL,
