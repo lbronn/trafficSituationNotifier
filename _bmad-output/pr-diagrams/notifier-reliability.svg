@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 320" role="img" aria-label="Before: Travel times from Google, then Map: always the main route, then Message in the computer&#x27;s time, then Job is green, also after a failure; After: Travel times from Google, then Map: the route it suggests, then Map as a file, Philippine time, then Job fails after a failure" font-family="Fira Sans, Arial, sans-serif" font-size="16" fill="#0b1026">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 10 5 0 10z" fill="#475569"/></marker></defs>
+<rect width="960" height="320" fill="#ffffff"/>
+<text x="30" y="38" font-size="18" font-weight="700">Before</text>
+<rect x="30" y="56" width="195" height="80" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="127.5" y="92" text-anchor="middle">Travel times</text>
+<text x="127.5" y="116" text-anchor="middle">from Google</text>
+<rect x="265" y="56" width="195" height="80" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="362.5" y="92" text-anchor="middle">Map: always</text>
+<text x="362.5" y="116" text-anchor="middle">the main route</text>
+<path d="M225 96H259" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<rect x="500" y="56" width="195" height="80" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="597.5" y="92" text-anchor="middle">Message in the</text>
+<text x="597.5" y="116" text-anchor="middle">computer&#x27;s time</text>
+<path d="M460 96H494" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<rect x="735" y="56" width="195" height="80" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="832.5" y="92" text-anchor="middle">Job is green, also</text>
+<text x="832.5" y="116" text-anchor="middle">after a failure</text>
+<path d="M695 96H729" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<text x="30" y="188" font-size="18" font-weight="700">After</text>
+<rect x="30" y="206" width="195" height="80" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="127.5" y="242" text-anchor="middle">Travel times</text>
+<text x="127.5" y="266" text-anchor="middle">from Google</text>
+<rect x="265" y="206" width="195" height="80" rx="10" fill="#f0fdf4" stroke="#15803d" stroke-width="1.5"/>
+<text x="362.5" y="242" text-anchor="middle">Map: the route</text>
+<text x="362.5" y="266" text-anchor="middle">it suggests</text>
+<path d="M225 246H259" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<rect x="500" y="206" width="195" height="80" rx="10" fill="#f0fdf4" stroke="#15803d" stroke-width="1.5"/>
+<text x="597.5" y="242" text-anchor="middle">Map as a file,</text>
+<text x="597.5" y="266" text-anchor="middle">Philippine time</text>
+<path d="M460 246H494" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<rect x="735" y="206" width="195" height="80" rx="10" fill="#f0fdf4" stroke="#15803d" stroke-width="1.5"/>
+<text x="832.5" y="242" text-anchor="middle">Job fails after</text>
+<text x="832.5" y="266" text-anchor="middle">a failure</text>
+<path d="M695 246H729" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+</svg>
