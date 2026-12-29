@@ -72,8 +72,8 @@ def test_light_traffic_message(network: FakeNetwork, capsys: pytest.CaptureFixtu
     assert capsys.readouterr().out == "Traffic update sent successfully.\n"
 
 
-@pytest.mark.usefixtures("manila_time")
-def test_the_date_is_the_local_time_of_the_computer(
+@pytest.mark.usefixtures("new_york_time")
+def test_the_date_is_philippine_time_on_any_computer(
     network: FakeNetwork, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     six_in_manila = datetime(2026, 1, 1, 22, 0, tzinfo=timezone.utc)

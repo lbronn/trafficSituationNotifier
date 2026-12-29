@@ -35,9 +35,9 @@ def network(monkeypatch: pytest.MonkeyPatch) -> FakeNetwork:
 
 
 @pytest.fixture
-def manila_time() -> Iterator[None]:
+def new_york_time() -> Iterator[None]:
     with pytest.MonkeyPatch.context() as patch:
-        patch.setenv("TZ", "Asia/Manila")
+        patch.setenv("TZ", "America/New_York")
         time.tzset()
         yield
     time.tzset()

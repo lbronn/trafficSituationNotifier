@@ -1,4 +1,5 @@
 import runpy
+from datetime import timedelta
 from pathlib import Path
 
 import pytest
@@ -24,6 +25,12 @@ def test_a_missing_coordinate_stops_the_script(name: str, monkeypatch: pytest.Mo
 
     with pytest.raises(KeyError, match=name):
         runpy.run_path(str(CONFIG_FILE))
+
+
+def test_philippine_time_is_eight_hours_ahead_of_utc() -> None:
+    config = runpy.run_path(str(CONFIG_FILE))
+
+    assert config["PHILIPPINE_TIME"].utcoffset(None) == timedelta(hours=8)
 
 
 def test_an_empty_coordinate_stops_the_script(monkeypatch: pytest.MonkeyPatch) -> None:

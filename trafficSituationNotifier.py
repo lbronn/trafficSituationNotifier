@@ -11,6 +11,7 @@ from config.config import (
     DETOUR_SAVINGS_THRESHOLD_MIN,
     HEAVY_TRAFFIC_DELAY_MIN,
     ORIGIN,
+    PHILIPPINE_TIME,
 )
 from config.googleData import get_route_data, get_static_map
 from helpers.callService import NotifierError, RequestOptions, ServiceError, call_service
@@ -112,7 +113,7 @@ def main() -> int:
         route_map = load_map(shown_route["polyline"]["encodedPolyline"])
 
         # 6. Construct Discord Message
-        current_time = datetime.now().astimezone().strftime("%B %d, %Y %I:%M %p")
+        current_time = datetime.now(PHILIPPINE_TIME).strftime("%B %d, %Y %I:%M %p")
 
         traffic_status_msg = ""
         header_emoji = "🔴" if is_heavy_traffic else "🟢"
