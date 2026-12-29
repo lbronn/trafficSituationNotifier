@@ -1,4 +1,5 @@
 import os
+from datetime import timedelta, timezone
 
 from dotenv import load_dotenv
 
@@ -28,6 +29,9 @@ HEAVY_TRAFFIC_DELAY_MIN = 10
 
 # Give up on Google or Discord after stated seconds
 REQUEST_TIMEOUT_SECONDS = 30
+
+# The date in the message (no daylight saving time in the Philippines)
+PHILIPPINE_TIME = timezone(timedelta(hours=8))
 
 # Google Maps Zoom Level
 ZOOM_LEVEL = 12

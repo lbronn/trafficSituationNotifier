@@ -1,17 +1,15 @@
 from http import HTTPStatus
 from typing import TypedDict
 
-import requests
-
 from config.config import (
     DESTINATION,
     GOOGLE_API_KEY,
     GOOGLE_ROUTES_API,
     GOOGLE_STATIC_MAPS_API,
     ORIGIN,
-    REQUEST_TIMEOUT_SECONDS,
     ZOOM_LEVEL,
 )
+from helpers.callService import NotifierError, ServiceError, call_service
 
 
 class Polyline(TypedDict):
@@ -28,15 +26,20 @@ class RouteData(TypedDict, total=False):
     routes: list[Route]
 
 
-# Gets route data from Routes API
+def require_setting(name: str, value: str | None) -> str:
+    if not value:
+        message = f"{name} is missing"
+        raise NotifierError(message)
+    return value
+
+
 def get_route_data(travel_mode: str, *, alternatives: bool = False) -> RouteData:
-    if not GOOGLE_ROUTES_API:
-        message = "GOOGLE_ROUTES_API is missing"
-        raise RuntimeError(message)
+    address = require_setting("GOOGLE_ROUTES_API", GOOGLE_ROUTES_API)
+    key = require_setting("GOOGLE_API_KEY", GOOGLE_API_KEY)
 
     headers = {
         "Content-Type": "application/json",
-        "X-Goog-Api-Key": GOOGLE_API_KEY,
+        "X-Goog-Api-Key": key,
         "X-Goog-FieldMask": (
             "routes.duration,routes.staticDuration,routes.distanceMeters,routes.polyline.encodedPolyline"
         ),
@@ -56,32 +59,36 @@ def get_route_data(travel_mode: str, *, alternatives: bool = False) -> RouteData
     if travel_mode == "TRANSIT":
         body.pop("routingPreference", None)
 
-    response = requests.post(GOOGLE_ROUTES_API, json=body, headers=headers, timeout=REQUEST_TIMEOUT_SECONDS)
+    response = call_service("Google Routes", "POST", address, {"json": body, "headers": headers})
     if response.status_code != HTTPStatus.OK:
-        message = f"API request failed with status code {response.status_code}: {response.text}"
-        raise RuntimeError(message)
+        message = f"Google Routes answered with status code {response.status_code}"
+        raise ServiceError(message)
     route_data: RouteData = response.json()
     return route_data
 
 
-# Generates static map image of the route from Static Maps API
-def generate_static_map_url(
+def get_static_map(
     polyline: str, origin_lat: float, origin_lng: float, dest_lat: float, dest_lng: float
-) -> str:
-    if not GOOGLE_STATIC_MAPS_API:
-        message = "GOOGLE_STATIC_MAPS_API is missing"
-        raise RuntimeError(message)
-
-    origin_marker = f"markers=color:blue%7Clabel:H%7C{origin_lat},{origin_lng}"
-    dest_marker = f"markers=color:red%7Clabel:O%7C{dest_lat},{dest_lng}"
+) -> bytes:
+    address = require_setting("GOOGLE_STATIC_MAPS_API", GOOGLE_STATIC_MAPS_API)
+    key = require_setting("GOOGLE_API_KEY", GOOGLE_API_KEY)
 
     params = [
-        "size=1600x1600",
-        f"zoom={ZOOM_LEVEL}",
-        "maptype=roadmap",
-        f"path=enc:{polyline}",
-        origin_marker,
-        dest_marker,
-        f"key={GOOGLE_API_KEY}",
+        ("size", "640x640"),
+        ("scale", "2"),
+        ("zoom", str(ZOOM_LEVEL)),
+        ("maptype", "roadmap"),
+        ("path", f"enc:{polyline}"),
+        ("markers", f"color:blue|label:H|{origin_lat},{origin_lng}"),
+        ("markers", f"color:red|label:O|{dest_lat},{dest_lng}"),
+        ("key", key),
     ]
-    return GOOGLE_STATIC_MAPS_API + "&".join(params)
+    response = call_service("Google Maps", "GET", address, {"params": params})
+    if response.status_code != HTTPStatus.OK:
+        message = f"Google Maps answered with status code {response.status_code}"
+        raise ServiceError(message)
+    is_image = response.headers.get("Content-Type", "").startswith("image/")
+    if not is_image or not response.content:
+        message = "Google Maps sent no image"
+        raise ServiceError(message)
+    return response.content

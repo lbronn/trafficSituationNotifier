@@ -1,7 +1,22 @@
-import pytest
+import traceback
 
+import pytest
+import requests
+
+from helpers.callService import ServiceError, call_service
 from helpers.formatTravelTime import format_travel_time
 from helpers.parseDuration import parse_duration
+from tests.fakes import WEBHOOK_URL, FakeNetwork
+
+
+def test_a_failed_call_names_only_the_service_and_the_type_of_error(network: FakeNetwork) -> None:
+    network.unreachable[WEBHOOK_URL] = requests.ConnectTimeout
+
+    with pytest.raises(ServiceError) as raised:
+        call_service("Discord", "POST", WEBHOOK_URL, {"json": {}})
+
+    assert str(raised.value) == "Discord could not be reached: ConnectTimeout"
+    assert WEBHOOK_URL not in "".join(traceback.format_exception(raised.value))
 
 
 @pytest.mark.parametrize(
