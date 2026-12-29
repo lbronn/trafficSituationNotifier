@@ -211,11 +211,15 @@ def test_a_refused_map_leaves_the_message_without_an_image(
     )
 
 
-@pytest.mark.parametrize("map_type", ["text/html; charset=utf-8", ""])
+@pytest.mark.parametrize(
+    ("map_type", "map_image"),
+    [("text/html; charset=utf-8", MAP_IMAGE), ("", MAP_IMAGE), ("image/png", b"")],
+)
 def test_a_map_answer_without_an_image_leaves_the_message_without_an_image(
-    map_type: str, network: FakeNetwork, capsys: pytest.CaptureFixture[str]
+    map_type: str, map_image: bytes, network: FakeNetwork, capsys: pytest.CaptureFixture[str]
 ) -> None:
     network.map_type = map_type
+    network.map_image = map_image
 
     assert trafficSituationNotifier.main() == 1
 

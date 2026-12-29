@@ -87,7 +87,8 @@ def get_static_map(
     if response.status_code != HTTPStatus.OK:
         message = f"Google Maps answered with status code {response.status_code}"
         raise ServiceError(message)
-    if not response.headers.get("Content-Type", "").startswith("image/"):
+    is_image = response.headers.get("Content-Type", "").startswith("image/")
+    if not is_image or not response.content:
         message = "Google Maps sent no image"
         raise ServiceError(message)
     return response.content

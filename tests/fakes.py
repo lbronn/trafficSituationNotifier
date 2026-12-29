@@ -71,6 +71,7 @@ class FakeNetwork:
         self.discord_answer = (204, "")
         self.map_status = 200
         self.map_type = "image/png"
+        self.map_image = MAP_IMAGE
         self.moved: dict[str, int] = {}
         self.unreachable: dict[str, type[requests.RequestException]] = {}
         self.google_requests: list[requests.PreparedRequest] = []
@@ -96,7 +97,7 @@ class FakeNetwork:
             return self._answer(*(self.google_error or (200, self._routes_for(request))))
         if address.startswith(STATIC_MAPS_URL):
             self.map_requests.append(request)
-            answer = self._answer(self.map_status, MAP_IMAGE)
+            answer = self._answer(self.map_status, self.map_image)
             answer.headers["Content-Type"] = self.map_type
             return answer
         if request.url == WEBHOOK_URL:
