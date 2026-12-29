@@ -3,6 +3,7 @@ from urllib.parse import parse_qsl, urlsplit
 import pytest
 
 from config import googleData
+from helpers.callService import ServiceError
 from tests.fakes import GOOGLE_KEY, MAP_IMAGE, FakeNetwork, sent_json
 
 
@@ -42,10 +43,10 @@ def test_the_request_names_the_key_and_the_fields(network: FakeNetwork) -> None:
     )
 
 
-def test_an_error_from_google_is_raised_with_its_status_and_text(network: FakeNetwork) -> None:
+def test_an_error_from_google_is_raised_with_its_status_only(network: FakeNetwork) -> None:
     network.google_error = (403, "not allowed")
 
-    with pytest.raises(Exception, match="API request failed with status code 403: not allowed"):
+    with pytest.raises(ServiceError, match=r"^Google Routes answered with status code 403$"):
         googleData.get_route_data("DRIVE")
 
 
@@ -63,7 +64,8 @@ def test_the_map_draws_the_route_and_both_markers(
     assert request.method == "GET"
     assert f"{url.scheme}://{url.netloc}{url.path}" == "https://maps.test/static"
     assert parse_qsl(url.query, strict_parsing=True) == [
-        ("size", "1600x1600"),
+        ("size", "640x640"),
+        ("scale", "2"),
         ("zoom", "12"),
         ("maptype", "roadmap"),
         ("path", "enc:a?b|c"),

@@ -17,6 +17,15 @@ ignore = [
 "requests.get".msg = "Use call_service from helpers/callService.py: it sets the timeout and names the service in errors."
 "requests.post".msg = "Use call_service from helpers/callService.py: it sets the timeout and names the service in errors."
 "requests.request".msg = "Use call_service from helpers/callService.py: it sets the timeout and names the service in errors."
+"requests.put".msg = "Use call_service from helpers/callService.py: it sets the timeout and names the service in errors."
+"requests.patch".msg = "Use call_service from helpers/callService.py: it sets the timeout and names the service in errors."
+"requests.delete".msg = "Use call_service from helpers/callService.py: it sets the timeout and names the service in errors."
+"requests.head".msg = "Use call_service from helpers/callService.py: it sets the timeout and names the service in errors."
+"requests.options".msg = "Use call_service from helpers/callService.py: it sets the timeout and names the service in errors."
+"requests.Session".msg = "Use call_service from helpers/callService.py: it sets the timeout and names the service in errors."
+"requests.session".msg = "Use call_service from helpers/callService.py: it sets the timeout and names the service in errors."
+"requests.api".msg = "Use call_service from helpers/callService.py: it sets the timeout and names the service in errors."
+"requests.sessions".msg = "Use call_service from helpers/callService.py: it sets the timeout and names the service in errors."
 
 [tool.ruff.lint.per-file-ignores]
 "helpers/callService.py" = ["TID251"]  # the one place that calls Google and Discord

@@ -196,7 +196,7 @@ def test_the_map_shows_the_offered_route_and_is_loaded_once(
     assert parse_qs(urlsplit(str(request.url)).query)["path"] == [shown]
 
 
-@pytest.mark.parametrize("status", [302, 403, 500])
+@pytest.mark.parametrize("status", [403, 500])
 def test_a_refused_map_leaves_the_message_without_an_image(
     status: int, network: FakeNetwork, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -209,6 +209,44 @@ def test_a_refused_map_leaves_the_message_without_an_image(
         f"The map could not be loaded. Google Maps answered with status code {status}\n"
         "Traffic update sent successfully.\n"
     )
+
+
+@pytest.mark.parametrize("map_type", ["text/html; charset=utf-8", ""])
+def test_a_map_answer_without_an_image_leaves_the_message_without_an_image(
+    map_type: str, network: FakeNetwork, capsys: pytest.CaptureFixture[str]
+) -> None:
+    network.map_type = map_type
+
+    assert trafficSituationNotifier.main() == 1
+
+    assert_sent_without_an_image(network)
+    assert capsys.readouterr().out == (
+        "The map could not be loaded. Google Maps sent no image\nTraffic update sent successfully.\n"
+    )
+
+
+def test_a_redirect_from_google_maps_is_a_refused_map(
+    network: FakeNetwork, capsys: pytest.CaptureFixture[str]
+) -> None:
+    network.moved[STATIC_MAPS_URL] = 302
+
+    assert trafficSituationNotifier.main() == 1
+
+    assert len(network.map_requests) == 1
+    assert_sent_without_an_image(network)
+    assert "Google Maps answered with status code 302" in capsys.readouterr().out
+
+
+def test_a_redirect_from_google_routes_is_a_failed_run(
+    network: FakeNetwork, capsys: pytest.CaptureFixture[str]
+) -> None:
+    network.moved[ROUTES_URL] = 307
+
+    assert trafficSituationNotifier.main() == 1
+
+    assert len(network.google_requests) == 1
+    assert network.discord_requests == []
+    assert capsys.readouterr().out == ("Error running script: Google Routes answered with status code 307\n")
 
 
 @pytest.mark.parametrize("failure", [requests.ConnectionError, requests.ReadTimeout])
@@ -250,17 +288,22 @@ def test_no_connection_to_discord_is_printed(
     assert_printed_exactly(capsys, "Error running script: Discord could not be reached: ConnectionError\n")
 
 
-def test_an_unexpected_error_is_printed_by_its_type_only(
+def test_an_unexpected_error_is_printed_by_its_type_and_place(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    def fail(*_: object, **__: object) -> None:
-        raise ValueError(STATIC_MAPS_URL + GOOGLE_KEY)
+    text = "what the exception says"
 
-    monkeypatch.setattr(trafficSituationNotifier, "get_route_data", fail)
+    def failing_step(*_: object, **__: object) -> None:
+        raise ValueError(text)
+
+    monkeypatch.setattr(trafficSituationNotifier, "get_route_data", failing_step)
 
     assert trafficSituationNotifier.main() == 1
 
-    assert_printed_exactly(capsys, "Error running script: ValueError\n")
+    printed = capsys.readouterr()
+    assert printed.out == "Error running script: ValueError\n"
+    assert "in failing_step" in printed.err
+    assert text not in printed.err
 
 
 def test_without_a_driving_route_nothing_is_sent(
@@ -282,9 +325,7 @@ def test_an_error_from_google_is_printed_and_nothing_is_sent(
     assert trafficSituationNotifier.main() == 1
 
     assert network.discord_requests == []
-    assert capsys.readouterr().out == (
-        "Error running script: API request failed with status code 500: backend unavailable\n"
-    )
+    assert capsys.readouterr().out == ("Error running script: Google Routes answered with status code 500\n")
 
 
 @pytest.mark.parametrize("status", [200, 204, 299])
@@ -307,12 +348,12 @@ def test_an_error_from_discord_is_printed(
     assert trafficSituationNotifier.main() == 1
 
     assert capsys.readouterr().out == (
-        f"Failed to send traffic update. Status code: {status}\nResponse: slow down\n"
+        f"Failed to send traffic update. Discord answered with status code {status}\n"
     )
 
 
 def test_a_redirect_from_discord_is_a_failed_run(network: FakeNetwork) -> None:
-    network.discord_moved = True
+    network.moved[WEBHOOK_URL] = 301
 
     assert trafficSituationNotifier.main() == 1
 
@@ -328,6 +369,21 @@ def test_without_a_webhook_nothing_is_called(
 
     assert network.google_requests == []
     assert "Discord Webhook URL is missing" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("value", [None, ""])
+def test_without_a_google_key_nothing_is_called(
+    value: str | None,
+    network: FakeNetwork,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    monkeypatch.setattr(googleData, "GOOGLE_API_KEY", value)
+
+    assert trafficSituationNotifier.main() == 1
+
+    assert network.google_requests + network.map_requests + network.discord_requests == []
+    assert capsys.readouterr().out == "Error running script: GOOGLE_API_KEY is missing\n"
 
 
 @pytest.mark.parametrize("value", [None, ""])

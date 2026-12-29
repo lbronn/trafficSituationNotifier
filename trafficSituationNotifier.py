@@ -1,6 +1,7 @@
 import json
 import os
 import sys
+import traceback
 from datetime import datetime
 from http import HTTPStatus
 
@@ -32,8 +33,7 @@ def load_map(polyline: str) -> bytes | None:
 
 
 def send_message(webhook_url: str, content: str, embed: dict[str, object], route_map: bytes | None) -> bool:
-    # A followed redirect turns the POST into a GET, which succeeds without sending the message
-    options: RequestOptions = {"allow_redirects": False}
+    options: RequestOptions = {}
     if route_map is None:
         options["json"] = {"content": content, "embeds": [embed]}
     else:
@@ -48,8 +48,7 @@ def send_message(webhook_url: str, content: str, embed: dict[str, object], route
     if HTTPStatus.OK <= response.status_code < HTTPStatus.MULTIPLE_CHOICES:
         print("Traffic update sent successfully.")
         return True
-    print(f"Failed to send traffic update. Status code: {response.status_code}")
-    print(f"Response: {response.text}")
+    print(f"Failed to send traffic update. Discord answered with status code {response.status_code}")
     return False
 
 
@@ -149,6 +148,7 @@ def main() -> int:
         return EXIT_FAILURE
     except Exception as e:  # noqa: BLE001 - whatever goes wrong, the job's log has to say it
         print(f"Error running script: {type(e).__name__}")
+        traceback.print_tb(e.__traceback__)
         return EXIT_FAILURE
 
     return EXIT_SUCCESS if is_sent and route_map is not None else EXIT_FAILURE

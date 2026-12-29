@@ -69,8 +69,9 @@ class FakeNetwork:
         }
         self.google_error: tuple[int, str] | None = None
         self.discord_answer = (204, "")
-        self.discord_moved = False
         self.map_status = 200
+        self.map_type = "image/png"
+        self.moved: dict[str, int] = {}
         self.unreachable: dict[str, type[requests.RequestException]] = {}
         self.google_requests: list[requests.PreparedRequest] = []
         self.map_requests: list[requests.PreparedRequest] = []
@@ -83,16 +84,23 @@ class FakeNetwork:
         for service, failure in self.unreachable.items():
             if address.startswith(service):
                 raise failure(f"no answer from {address} with {dict(request.headers)}")  # noqa: EM102, TRY003
+        answer = self._reply_to(request, address)
+        for service in list(self.moved):
+            if address.startswith(service):
+                return self._moved(request, self.moved.pop(service))
+        return answer
+
+    def _reply_to(self, request: requests.PreparedRequest, address: str) -> requests.Response:
         if request.url == ROUTES_URL:
             self.google_requests.append(request)
             return self._answer(*(self.google_error or (200, self._routes_for(request))))
         if address.startswith(STATIC_MAPS_URL):
             self.map_requests.append(request)
-            return self._answer(self.map_status, MAP_IMAGE)
+            answer = self._answer(self.map_status, MAP_IMAGE)
+            answer.headers["Content-Type"] = self.map_type
+            return answer
         if request.url == WEBHOOK_URL:
             self.discord_requests.append(request)
-            if self.discord_moved and request.method == "POST":
-                return self._moved(request)
             return self._answer(*self.discord_answer)
         pytest.fail(f"The script called an address the tests don't know: {request.url}")
 
@@ -100,11 +108,12 @@ class FakeNetwork:
         routes = self.routes[sent_json(request)["travelMode"]]
         return json.dumps({"routes": routes} if routes else {})
 
-    def _moved(self, request: requests.PreparedRequest) -> requests.Response:
-        response = self._answer(301, "moved")
+    def _moved(self, request: requests.PreparedRequest, status: int) -> requests.Response:
+        """Point to the same address, which gives its usual answer to a second call."""
+        response = self._answer(status, "moved")
         response.request = request
-        response.url = WEBHOOK_URL
-        response.headers["Location"] = WEBHOOK_URL
+        response.url = str(request.url)
+        response.headers["Location"] = response.url
         return response
 
     @staticmethod

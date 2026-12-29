@@ -49,7 +49,7 @@ LNG_DESTINATION=xx.xxxx
 ```bash
 python trafficSituationNotifier.py
 ```
-A run that fails prints what went wrong and ends with exit code 1. If only the map could not be loaded, the message is still sent without it.
+A run that fails prints what went wrong and ends with exit code 1. If only the map could not be loaded, the message is still sent without it, and the run also ends with exit code 1.
 
 **Automated Schedule (Mac/Linux):** To have the bot run automatically at your scheduled times *e.g.6 AM, 12 PM, and 4 PM PHT*, you must set up a cron job.
 

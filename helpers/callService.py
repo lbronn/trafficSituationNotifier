@@ -15,15 +15,17 @@ class ServiceError(NotifierError):
 
 class RequestOptions(TypedDict, total=False):
     params: list[tuple[str, str]]
-    headers: dict[str, str | None]
+    headers: dict[str, str]
     json: object
     files: dict[str, tuple[str | None, str | bytes, str]]
-    allow_redirects: bool
 
 
 def call_service(service: str, method: str, url: str, options: RequestOptions) -> requests.Response:
     try:
-        return requests.request(method, url, timeout=REQUEST_TIMEOUT_SECONDS, **options)
+        # A followed redirect can turn a POST into a GET, which succeeds without sending anything
+        return requests.request(
+            method, url, timeout=REQUEST_TIMEOUT_SECONDS, allow_redirects=False, **options
+        )
     except requests.RequestException as error:
         message = f"{service} could not be reached: {type(error).__name__}"
         raise ServiceError(message) from None
